@@ -1,0 +1,83 @@
+
+#include <iostream>
+using namespace std;
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+
+    TreeNode(int x) {
+        val = x;
+        left = nullptr;
+        right = nullptr;
+    }
+};
+
+class Solution {
+private:
+    int cameras = 0;
+
+    // Повертає стан поточного вузла
+    int dfs(TreeNode* root) {
+
+        // Порожній вузол вважається контрольованим
+        if (root == nullptr) {
+            return 2;
+        }
+
+        int left = dfs(root->left);
+        int right = dfs(root->right);
+
+        // Якщо хоча б один дочірній вузол не контролюється
+        if (left == 0 || right == 0) {
+            cameras++;
+            return 1;
+        }
+
+        // Якщо хоча б один дочірній вузол має камеру
+        if (left == 1 || right == 1) {
+            return 2;
+        }
+
+        // Інакше поточний вузол не контролюється
+        return 0;
+    }
+
+public:
+    int minCameraCover(TreeNode* root) {
+        cameras = 0;
+
+        // Якщо корінь залишився без контролю
+        if (dfs(root) == 0) {
+            cameras++;
+        }
+
+        return cameras;
+    }
+};
+
+int main() {
+    Solution solution;
+
+    // Example 1: [0,0,null,0,0]
+    TreeNode* root1 = new TreeNode(0);
+    root1->left = new TreeNode(0);
+    root1->left->left = new TreeNode(0);
+    root1->left->right = new TreeNode(0);
+
+    cout << "Example 1: "
+         << solution.minCameraCover(root1) << endl;
+
+    // Example 2: [0,0,null,0,null,0,null,null,0]
+    TreeNode* root2 = new TreeNode(0);
+    root2->left = new TreeNode(0);
+    root2->left->left = new TreeNode(0);
+    root2->left->left->left = new TreeNode(0);
+    root2->left->left->left->right = new TreeNode(0);
+
+    cout << "Example 2: "
+         << solution.minCameraCover(root2) << endl;
+
+    return 0;
+}
